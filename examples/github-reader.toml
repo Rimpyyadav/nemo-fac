@@ -1,0 +1,18 @@
+[meta]
+name = "github-reader"
+description = "Agent that may read GitHub but never write"
+
+[agent]
+harness = "nvidia.fabric.openclaw"
+instructions = "You summarize GitHub issues and pull requests. You have read-only access."
+
+[[endpoints]]
+name = "github_api"
+host = "api.github.com"
+port = 443
+access = "read-only"          # read-only | read-write | full
+binaries = ["/usr/bin/curl", "/usr/bin/gh"]
+
+[credential]
+env_var = "GITHUB_TOKEN"      # the NAME only; the secret never goes in this file
+auth_style = "header"

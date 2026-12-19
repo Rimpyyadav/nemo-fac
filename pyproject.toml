@@ -1,0 +1,18 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "nemoclaw-factory"
+version = "0.1.0"
+requires-python = ">=3.10"
+dependencies = ["pydantic>=2", "jinja2", "pyyaml", "click", "tomli; python_version < '3.11'"]
+
+[project.scripts]
+nemoclaw-factory = "nemoclaw_factory.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+nemoclaw_factory = ["templates/*.j2"]
