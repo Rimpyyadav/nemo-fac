@@ -15,4 +15,4 @@ binaries = ["/usr/bin/curl", "/usr/bin/gh"]
 
 [credential]
 env_var = "GITHUB_TOKEN"      # the NAME only; the secret never goes in this file
-auth_style = "header"
+auth_style = "bearer"        # bearer = Authorization: Bearer <token>

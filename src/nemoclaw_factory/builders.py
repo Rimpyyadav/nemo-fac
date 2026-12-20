@@ -50,17 +50,30 @@ def build_provider(spec: Spec) -> dict | None:
     if not spec.credential:
         return None
     bound = spec.bound_endpoints()
+    cred = {
+        "name": spec.credential.env_var.lower(),
+        "env_vars": [spec.credential.env_var],
+        "auth_style": spec.credential.auth_style,
+    }
+    if spec.credential.header_name:
+        cred["header_name"] = spec.credential.header_name
     return {
         "id": spec.meta.name,
         "display_name": spec.meta.name,
-        "credentials": [
+        "credentials": [cred],
+        # L7 inspection (protocol: rest) is required for credentialed endpoints,
+        # otherwise OpenShell rejects the profile as "L4-only".
+        "endpoints": [
             {
-                "name": spec.credential.env_var.lower(),
-                "env_vars": [spec.credential.env_var],
-                "auth_style": spec.credential.auth_style,
+                "host": e.host,
+                "port": e.port,
+                "path": e.path,
+                "protocol": "rest",
+                "enforcement": "enforce",
+                "access": e.access.value,
             }
+            for e in bound
         ],
-        "endpoints": [{"host": e.host, "port": e.port, "path": e.path} for e in bound],
         "binaries": sorted({b for e in bound for b in e.binaries}),
     }
 

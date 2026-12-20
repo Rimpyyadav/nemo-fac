@@ -36,3 +36,21 @@ def test_wildcard_host_rejected():
 def test_unknown_field_rejected():
     with pytest.raises(ValidationError):
         Spec.model_validate({"meta": {"name": "x"}, "typo": 1, "endpoints": []})
+
+
+def test_provider_endpoints_are_l7_inspected():
+    ep = build_provider(load_spec(EXAMPLE))["endpoints"][0]
+    assert ep["protocol"] == "rest" and ep["access"] == "read-only"
+
+
+def test_header_auth_requires_header_name():
+    base = {"meta": {"name": "x"},
+            "endpoints": [{"name": "a", "host": "api.example.com", "binaries": ["/usr/bin/curl"]}]}
+    with pytest.raises(ValidationError):
+        Spec.model_validate({**base, "credential": {"env_var": "TOK", "auth_style": "header"}})
+    Spec.model_validate({**base, "credential": {"env_var": "TOK", "auth_style": "header", "header_name": "X-Api-Key"}})
+
+
+def test_bearer_defaults_to_authorization_header():
+    cred = build_provider(load_spec(EXAMPLE))["credentials"][0]
+    assert cred["auth_style"] == "bearer" and cred["header_name"] == "Authorization"

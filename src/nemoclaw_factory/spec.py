@@ -79,7 +79,8 @@ class Endpoint(Strict):
 
 class Credential(Strict):
     env_var: str
-    auth_style: Literal["header", "bearer"] = "header"
+    auth_style: Literal["header", "bearer"] = "bearer"  # bearer = "Authorization: Bearer <token>"
+    header_name: str | None = None  # bearer defaults to "Authorization"; header needs it set
     endpoints: list[str] | None = None  # None = bind to every endpoint
 
     @field_validator("env_var")
@@ -88,6 +89,15 @@ class Credential(Strict):
         if not ENV_RE.match(v):
             raise ValueError("must look like GITHUB_TOKEN")
         return v
+
+    @model_validator(mode="after")
+    def _header_needs_name(self) -> "Credential":
+        if not self.header_name:
+            if self.auth_style == "bearer":
+                self.header_name = "Authorization"  # OpenShell requires a header name for both styles
+            else:
+                raise ValueError("header_name is required when auth_style = 'header'")
+        return self
 
 
 class Spec(Strict):
